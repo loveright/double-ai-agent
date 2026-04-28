@@ -1,0 +1,56 @@
+package com.by.ai.transfer.config;
+
+import com.alibaba.cloud.ai.graph.CompiledGraph;
+import com.alibaba.cloud.ai.graph.KeyStrategy;
+import com.alibaba.cloud.ai.graph.KeyStrategyFactory;
+import com.alibaba.cloud.ai.graph.StateGraph;
+import com.alibaba.cloud.ai.graph.action.AsyncCommandAction;
+import com.alibaba.cloud.ai.graph.action.AsyncNodeAction;
+import com.alibaba.cloud.ai.graph.exception.GraphStateException;
+import com.alibaba.cloud.ai.graph.state.strategy.ReplaceStrategy;
+import com.by.ai.transfer.nodes.CollectSaleRecordNode;
+import com.by.ai.transfer.service.SaleRecordService;
+import com.by.ai.transfer.service.base.BbInventoryService;
+import jakarta.annotation.Resource;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.util.Map;
+
+/**
+ * @author zhouboyang
+ * @description:
+ * @date 2026/4/23 20:51
+ */
+@Configuration
+public class GraphConfig {
+
+    @Resource
+    private SaleRecordService saleRecordService;
+    @Resource
+    private BbInventoryService bbInventoryService;
+
+    @Bean
+    public CompiledGraph graph() throws GraphStateException {
+
+        KeyStrategyFactory keyStrategyFactory = new KeyStrategyFactory() {
+            @Override
+            public Map<String, KeyStrategy> apply() {
+                return Map.of("productId", new ReplaceStrategy(),
+                        "saleRecordData", new ReplaceStrategy(),
+                        "nowProductInventoryData", new ReplaceStrategy(),
+                        "inventoryOrderData", new ReplaceStrategy());
+            }
+        };
+        StateGraph stateGraph = new StateGraph("inventoryTransferGraph", keyStrategyFactory);
+
+        // 向图中添加节点
+        stateGraph.addNode("saleRecordDataNode", AsyncNodeAction.node_async(new CollectSaleRecordNode(saleRecordService, bbInventoryService)));
+
+        // 往图中加边
+        stateGraph.addEdge(StateGraph.START, "saleRecordDataNode");
+        stateGraph.addEdge("saleRecordDataNode", StateGraph.END);
+
+        return stateGraph.compile();
+    }
+}

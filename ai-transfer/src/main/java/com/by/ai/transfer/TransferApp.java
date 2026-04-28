@@ -9,7 +9,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  *
  */
 @SpringBootApplication
-@MapperScan({"com.by.ai.transfer.mapper"})
+@MapperScan({"com.by.ai.transfer.mapper","com.by.ai.transfer.dao"})
 public class TransferApp
 {
     public static void main( String[] args )
