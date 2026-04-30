@@ -8,7 +8,9 @@ import com.alibaba.cloud.ai.graph.action.AsyncCommandAction;
 import com.alibaba.cloud.ai.graph.action.AsyncNodeAction;
 import com.alibaba.cloud.ai.graph.exception.GraphStateException;
 import com.alibaba.cloud.ai.graph.state.strategy.ReplaceStrategy;
+import com.by.ai.transfer.nodes.CollectInventoryOrderNode;
 import com.by.ai.transfer.nodes.CollectSaleRecordNode;
+import com.by.ai.transfer.service.InventoryOrderService;
 import com.by.ai.transfer.service.SaleRecordService;
 import com.by.ai.transfer.service.base.BbInventoryService;
 import jakarta.annotation.Resource;
@@ -29,6 +31,8 @@ public class GraphConfig {
     private SaleRecordService saleRecordService;
     @Resource
     private BbInventoryService bbInventoryService;
+    @Resource
+    private InventoryOrderService inventoryOrderService;
 
     @Bean
     public CompiledGraph graph() throws GraphStateException {
@@ -46,10 +50,13 @@ public class GraphConfig {
 
         // 向图中添加节点
         stateGraph.addNode("saleRecordDataNode", AsyncNodeAction.node_async(new CollectSaleRecordNode(saleRecordService, bbInventoryService)));
+        stateGraph.addNode("inventoryOrderDataNode", AsyncNodeAction.node_async(new CollectInventoryOrderNode(inventoryOrderService)));
 
         // 往图中加边
         stateGraph.addEdge(StateGraph.START, "saleRecordDataNode");
+        stateGraph.addEdge(StateGraph.START, "inventoryOrderDataNode");
         stateGraph.addEdge("saleRecordDataNode", StateGraph.END);
+        stateGraph.addEdge("inventoryOrderDataNode", StateGraph.END);
 
         return stateGraph.compile();
     }
