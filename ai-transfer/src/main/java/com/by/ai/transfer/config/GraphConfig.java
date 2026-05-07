@@ -4,16 +4,18 @@ import com.alibaba.cloud.ai.graph.CompiledGraph;
 import com.alibaba.cloud.ai.graph.KeyStrategy;
 import com.alibaba.cloud.ai.graph.KeyStrategyFactory;
 import com.alibaba.cloud.ai.graph.StateGraph;
-import com.alibaba.cloud.ai.graph.action.AsyncCommandAction;
 import com.alibaba.cloud.ai.graph.action.AsyncNodeAction;
 import com.alibaba.cloud.ai.graph.exception.GraphStateException;
 import com.alibaba.cloud.ai.graph.state.strategy.ReplaceStrategy;
 import com.by.ai.transfer.nodes.CollectInventoryOrderNode;
 import com.by.ai.transfer.nodes.CollectSaleRecordNode;
+import com.by.ai.transfer.nodes.ExtractNode;
+import com.by.ai.transfer.nodes.PredictNode;
 import com.by.ai.transfer.service.InventoryOrderService;
 import com.by.ai.transfer.service.SaleRecordService;
 import com.by.ai.transfer.service.base.BbInventoryService;
 import jakarta.annotation.Resource;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -35,7 +37,7 @@ public class GraphConfig {
     private InventoryOrderService inventoryOrderService;
 
     @Bean
-    public CompiledGraph graph() throws GraphStateException {
+    public CompiledGraph graph(ChatClient.Builder chatClientBuild) throws GraphStateException {
 
         KeyStrategyFactory keyStrategyFactory = new KeyStrategyFactory() {
             @Override
@@ -43,7 +45,9 @@ public class GraphConfig {
                 return Map.of("productId", new ReplaceStrategy(),
                         "saleRecordData", new ReplaceStrategy(),
                         "nowProductInventoryData", new ReplaceStrategy(),
-                        "inventoryOrderData", new ReplaceStrategy());
+                        "inventoryOrderData", new ReplaceStrategy(),
+                        "inventoryTransferStr",new ReplaceStrategy(),
+                        "inventoryTransferJsonStr",new ReplaceStrategy());
             }
         };
         StateGraph stateGraph = new StateGraph("inventoryTransferGraph", keyStrategyFactory);
@@ -51,12 +55,16 @@ public class GraphConfig {
         // 向图中添加节点
         stateGraph.addNode("saleRecordDataNode", AsyncNodeAction.node_async(new CollectSaleRecordNode(saleRecordService, bbInventoryService)));
         stateGraph.addNode("inventoryOrderDataNode", AsyncNodeAction.node_async(new CollectInventoryOrderNode(inventoryOrderService)));
+        stateGraph.addNode("predictNode", AsyncNodeAction.node_async(new PredictNode(chatClientBuild.build())));
+        stateGraph.addNode("extractNode", AsyncNodeAction.node_async(new ExtractNode(chatClientBuild.build())));
 
         // 往图中加边
         stateGraph.addEdge(StateGraph.START, "saleRecordDataNode");
         stateGraph.addEdge(StateGraph.START, "inventoryOrderDataNode");
-        stateGraph.addEdge("saleRecordDataNode", StateGraph.END);
-        stateGraph.addEdge("inventoryOrderDataNode", StateGraph.END);
+        stateGraph.addEdge("saleRecordDataNode", "predictNode");
+        stateGraph.addEdge("inventoryOrderDataNode", "predictNode");
+        stateGraph.addEdge("predictNode", "extractNode");
+        stateGraph.addEdge("extractNode", StateGraph.END);
 
         return stateGraph.compile();
     }
