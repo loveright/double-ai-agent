@@ -7,10 +7,8 @@ import com.alibaba.cloud.ai.graph.StateGraph;
 import com.alibaba.cloud.ai.graph.action.AsyncNodeAction;
 import com.alibaba.cloud.ai.graph.exception.GraphStateException;
 import com.alibaba.cloud.ai.graph.state.strategy.ReplaceStrategy;
-import com.by.ai.transfer.nodes.CollectInventoryOrderNode;
-import com.by.ai.transfer.nodes.CollectSaleRecordNode;
-import com.by.ai.transfer.nodes.ExtractNode;
-import com.by.ai.transfer.nodes.PredictNode;
+import com.by.ai.transfer.nodes.*;
+import com.by.ai.transfer.service.EmailService;
 import com.by.ai.transfer.service.InventoryOrderService;
 import com.by.ai.transfer.service.SaleRecordService;
 import com.by.ai.transfer.service.base.BbInventoryService;
@@ -35,6 +33,8 @@ public class GraphConfig {
     private BbInventoryService bbInventoryService;
     @Resource
     private InventoryOrderService inventoryOrderService;
+    @Resource
+    private EmailService emailService;
 
     @Bean
     public CompiledGraph graph(ChatClient.Builder chatClientBuild) throws GraphStateException {
@@ -57,6 +57,7 @@ public class GraphConfig {
         stateGraph.addNode("inventoryOrderDataNode", AsyncNodeAction.node_async(new CollectInventoryOrderNode(inventoryOrderService)));
         stateGraph.addNode("predictNode", AsyncNodeAction.node_async(new PredictNode(chatClientBuild.build())));
         stateGraph.addNode("extractNode", AsyncNodeAction.node_async(new ExtractNode(chatClientBuild.build())));
+        stateGraph.addNode("sendEmailNode", AsyncNodeAction.node_async(new SendEmailNode(emailService)));
 
         // 往图中加边
         stateGraph.addEdge(StateGraph.START, "saleRecordDataNode");
@@ -64,7 +65,8 @@ public class GraphConfig {
         stateGraph.addEdge("saleRecordDataNode", "predictNode");
         stateGraph.addEdge("inventoryOrderDataNode", "predictNode");
         stateGraph.addEdge("predictNode", "extractNode");
-        stateGraph.addEdge("extractNode", StateGraph.END);
+        stateGraph.addEdge("extractNode","sendEmailNode");
+        stateGraph.addEdge("sendEmailNode", StateGraph.END);
 
         return stateGraph.compile();
     }

@@ -26,6 +26,7 @@ public class ExtractNode implements NodeAction {
      * 业务逻辑的编写
      * 1. 获取状态机中的inventoryTransferStr
      * 2. 借助LLM提取JSON数据
+     *
      * @param state
      * @return
      * @throws Exception
@@ -45,8 +46,8 @@ public class ExtractNode implements NodeAction {
                         文本数据：{content}
                         """).param("content", inventoryTransferStr)).stream().content();
         StringBuilder sb = new StringBuilder();
-        content.doOnNext(c->sb.append(c)).blockLast();
+        content.doOnNext(c -> sb.append(c)).blockLast();
         log.info("ExtractNode result=[{}]", sb.toString());
-        return Map.of();
+        return Map.of("inventoryTransferJsonStr", sb.toString());
     }
 }
