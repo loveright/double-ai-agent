@@ -49,7 +49,7 @@ public class SaleProductController {
             OverAllState state = stateSnapshot.state();
             log.info("stateSnapshot state = [{}]", state);
             // 通知工作流，进行激活
-            state.withoutResume();
+            state.withResume();
             Map<String, Object> map = new HashMap<>();
             map.put("approval", approval);
             // 向人类反馈data中设置map
