@@ -1,9 +1,11 @@
 package com.by.ai.transfer.config;
 
 import com.alibaba.cloud.ai.graph.*;
+import com.alibaba.cloud.ai.graph.action.AsyncEdgeAction;
 import com.alibaba.cloud.ai.graph.action.AsyncNodeAction;
 import com.alibaba.cloud.ai.graph.exception.GraphStateException;
 import com.alibaba.cloud.ai.graph.state.strategy.ReplaceStrategy;
+import com.by.ai.transfer.edges.ApprovalEdge;
 import com.by.ai.transfer.nodes.*;
 import com.by.ai.transfer.service.EmailService;
 import com.by.ai.transfer.service.InventoryOrderService;
@@ -73,6 +75,8 @@ public class GraphConfig {
         stateGraph.addEdge("sendEmailNode", "humanApprovalNode");
         stateGraph.addEdge("humanApprovalNode", "createInventoryTransferNode");
         stateGraph.addEdge("createInventoryTransferNode", StateGraph.END);
+        stateGraph.addConditionalEdges("humanApprovalNode", AsyncEdgeAction.edge_async(new ApprovalEdge()), Map.of("createInventoryTransferNode","createInventoryTransferNode",
+                                                                                                                            StateGraph.END,StateGraph.END));
 
         CompileConfig compileConfig = CompileConfig.builder().interruptBefore("humanApprovalNode").build();
         return stateGraph.compile(compileConfig);
