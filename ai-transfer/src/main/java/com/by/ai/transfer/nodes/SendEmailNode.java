@@ -34,9 +34,10 @@ public class SendEmailNode implements NodeAction {
         String inventoryTransferJsonStr = state.value("inventoryTransferJsonStr", "");
         JSONObject jsonObject = JSONUtil.parseObj(inventoryTransferJsonStr);
         String comment = jsonObject.getStr("comment");
+        String threadId = state.value("threadId", "");
         emailService.sendTemplateEmail("2423623805@qq.com",Map.of("inventoryTransferSaveParamStr",comment,
-                                                                        "adoptLink","",
-                                                                        "rejectLink",""));
+                                                                        "adoptLink","http://localhost:8876/saleProduct/approval?approval=true&threadId="+threadId,
+                                                                        "rejectLink","http://localhost:8876/saleProduct/approval?approval=false&threadId="+threadId));
         return Map.of();
     }
 }

@@ -1,9 +1,6 @@
 package com.by.ai.transfer.config;
 
-import com.alibaba.cloud.ai.graph.CompiledGraph;
-import com.alibaba.cloud.ai.graph.KeyStrategy;
-import com.alibaba.cloud.ai.graph.KeyStrategyFactory;
-import com.alibaba.cloud.ai.graph.StateGraph;
+import com.alibaba.cloud.ai.graph.*;
 import com.alibaba.cloud.ai.graph.action.AsyncNodeAction;
 import com.alibaba.cloud.ai.graph.exception.GraphStateException;
 import com.alibaba.cloud.ai.graph.state.strategy.ReplaceStrategy;
@@ -50,7 +47,9 @@ public class GraphConfig {
                         "nowProductInventoryData", new ReplaceStrategy(),
                         "inventoryOrderData", new ReplaceStrategy(),
                         "inventoryTransferStr",new ReplaceStrategy(),
-                        "inventoryTransferJsonStr",new ReplaceStrategy());
+                        "inventoryTransferJsonStr",new ReplaceStrategy(),
+                        "humanApprovalNextStep",new ReplaceStrategy(),
+                        "threadId",new ReplaceStrategy());
             }
         };
         StateGraph stateGraph = new StateGraph("inventoryTransferGraph", keyStrategyFactory);
@@ -61,6 +60,7 @@ public class GraphConfig {
         stateGraph.addNode("predictNode", AsyncNodeAction.node_async(new PredictNode(chatClientBuild.build())));
         stateGraph.addNode("extractNode", AsyncNodeAction.node_async(new ExtractNode(chatClientBuild.build())));
         stateGraph.addNode("sendEmailNode", AsyncNodeAction.node_async(new SendEmailNode(emailService)));
+        stateGraph.addNode("humanApprovalNode", AsyncNodeAction.node_async(new HumanApprovalNode()));
         stateGraph.addNode("createInventoryTransferNode", AsyncNodeAction.node_async(new CreateInventoryTransferNode(transferOrderService)));
 
         // 往图中加边
@@ -70,9 +70,11 @@ public class GraphConfig {
         stateGraph.addEdge("inventoryOrderDataNode", "predictNode");
         stateGraph.addEdge("predictNode", "extractNode");
         stateGraph.addEdge("extractNode","sendEmailNode");
-        stateGraph.addEdge("sendEmailNode", "createInventoryTransferNode");
+        stateGraph.addEdge("sendEmailNode", "humanApprovalNode");
+        stateGraph.addEdge("humanApprovalNode", "createInventoryTransferNode");
         stateGraph.addEdge("createInventoryTransferNode", StateGraph.END);
 
-        return stateGraph.compile();
+        CompileConfig compileConfig = CompileConfig.builder().interruptBefore("humanApprovalNode").build();
+        return stateGraph.compile(compileConfig);
     }
 }
