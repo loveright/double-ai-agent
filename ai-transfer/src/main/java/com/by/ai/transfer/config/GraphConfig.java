@@ -11,6 +11,7 @@ import com.by.ai.transfer.nodes.*;
 import com.by.ai.transfer.service.EmailService;
 import com.by.ai.transfer.service.InventoryOrderService;
 import com.by.ai.transfer.service.SaleRecordService;
+import com.by.ai.transfer.service.TransferOrderService;
 import com.by.ai.transfer.service.base.BbInventoryService;
 import jakarta.annotation.Resource;
 import org.springframework.ai.chat.client.ChatClient;
@@ -35,6 +36,8 @@ public class GraphConfig {
     private InventoryOrderService inventoryOrderService;
     @Resource
     private EmailService emailService;
+    @Resource
+    private TransferOrderService transferOrderService;
 
     @Bean
     public CompiledGraph graph(ChatClient.Builder chatClientBuild) throws GraphStateException {
@@ -58,6 +61,7 @@ public class GraphConfig {
         stateGraph.addNode("predictNode", AsyncNodeAction.node_async(new PredictNode(chatClientBuild.build())));
         stateGraph.addNode("extractNode", AsyncNodeAction.node_async(new ExtractNode(chatClientBuild.build())));
         stateGraph.addNode("sendEmailNode", AsyncNodeAction.node_async(new SendEmailNode(emailService)));
+        stateGraph.addNode("createInventoryTransferNode", AsyncNodeAction.node_async(new CreateInventoryTransferNode(transferOrderService)));
 
         // 往图中加边
         stateGraph.addEdge(StateGraph.START, "saleRecordDataNode");
@@ -66,7 +70,8 @@ public class GraphConfig {
         stateGraph.addEdge("inventoryOrderDataNode", "predictNode");
         stateGraph.addEdge("predictNode", "extractNode");
         stateGraph.addEdge("extractNode","sendEmailNode");
-        stateGraph.addEdge("sendEmailNode", StateGraph.END);
+        stateGraph.addEdge("sendEmailNode", "createInventoryTransferNode");
+        stateGraph.addEdge("createInventoryTransferNode", StateGraph.END);
 
         return stateGraph.compile();
     }

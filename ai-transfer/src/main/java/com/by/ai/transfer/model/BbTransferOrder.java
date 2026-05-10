@@ -1,11 +1,12 @@
 package com.by.ai.transfer.model;
 
 import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import java.util.Date;
 import lombok.Data;
+
+import java.time.LocalDate;
+import java.util.Date;
 
 /**
  * 调拨单主表
@@ -48,7 +49,7 @@ public class BbTransferOrder {
     /**
      * 调拨日期
      */
-    private Date transferDate;
+    private LocalDate transferDate;
 
     /**
      * 说明
@@ -68,10 +69,10 @@ public class BbTransferOrder {
     /**
      * 创建时间
      */
-    private Date createdTime;
+    private LocalDate createdTime;
 
     /**
      * 更新时间
      */
-    private Date updatedTime;
+    private LocalDate updatedTime;
 }
