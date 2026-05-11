@@ -3,6 +3,9 @@ package com.by.ai.transfer.config;
 import com.alibaba.cloud.ai.graph.*;
 import com.alibaba.cloud.ai.graph.action.AsyncEdgeAction;
 import com.alibaba.cloud.ai.graph.action.AsyncNodeAction;
+import com.alibaba.cloud.ai.graph.checkpoint.config.SaverConfig;
+import com.alibaba.cloud.ai.graph.checkpoint.constant.SaverEnum;
+import com.alibaba.cloud.ai.graph.checkpoint.savers.RedisSaver;
 import com.alibaba.cloud.ai.graph.exception.GraphStateException;
 import com.alibaba.cloud.ai.graph.state.strategy.ReplaceStrategy;
 import com.by.ai.transfer.edges.ApprovalEdge;
@@ -13,6 +16,9 @@ import com.by.ai.transfer.service.SaleRecordService;
 import com.by.ai.transfer.service.TransferOrderService;
 import com.by.ai.transfer.service.base.BbInventoryService;
 import jakarta.annotation.Resource;
+
+import lombok.extern.slf4j.Slf4j;
+import org.redisson.api.RedissonClient;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,6 +30,7 @@ import java.util.Map;
  * @description:
  * @date 2026/4/23 20:51
  */
+@Slf4j
 @Configuration
 public class GraphConfig {
 
@@ -37,6 +44,8 @@ public class GraphConfig {
     private EmailService emailService;
     @Resource
     private TransferOrderService transferOrderService;
+    @Resource
+    private RedissonClient redissonClient;
 
     @Bean
     public CompiledGraph graph(ChatClient.Builder chatClientBuild) throws GraphStateException {
@@ -77,7 +86,17 @@ public class GraphConfig {
                                                                                                                             StateGraph.END,StateGraph.END));
         stateGraph.addEdge("createInventoryTransferNode", StateGraph.END);
 
-        CompileConfig compileConfig = CompileConfig.builder().interruptBefore("humanApprovalNode").build();
-        return stateGraph.compile(compileConfig);
+        // 创建持久化配置类
+        SaverConfig saverConfig = SaverConfig.builder().register(SaverEnum.REDIS.getValue(), new RedisSaver(redissonClient)).build();
+
+        CompileConfig compileConfig = CompileConfig.builder().interruptBefore("humanApprovalNode")
+                .saverConfig(saverConfig)
+                .build();
+
+        CompiledGraph compiledGraph = stateGraph.compile(compileConfig);
+        // 实现PlantUML可视化
+        GraphRepresentation transferGraph = compiledGraph.getGraph(GraphRepresentation.Type.PLANTUML, "transferGraph", true);
+        log.info("plantUML code=[{}]", transferGraph.content());
+        return compiledGraph;
     }
 }
