@@ -73,10 +73,9 @@ public class GraphConfig {
         stateGraph.addEdge("predictNode", "extractNode");
         stateGraph.addEdge("extractNode","sendEmailNode");
         stateGraph.addEdge("sendEmailNode", "humanApprovalNode");
-        stateGraph.addEdge("humanApprovalNode", "createInventoryTransferNode");
-        stateGraph.addEdge("createInventoryTransferNode", StateGraph.END);
         stateGraph.addConditionalEdges("humanApprovalNode", AsyncEdgeAction.edge_async(new ApprovalEdge()), Map.of("createInventoryTransferNode","createInventoryTransferNode",
                                                                                                                             StateGraph.END,StateGraph.END));
+        stateGraph.addEdge("createInventoryTransferNode", StateGraph.END);
 
         CompileConfig compileConfig = CompileConfig.builder().interruptBefore("humanApprovalNode").build();
         return stateGraph.compile(compileConfig);
