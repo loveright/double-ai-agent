@@ -1,6 +1,15 @@
 spring:
   application:
     name: ai-transfer
+  config:
+    import:
+      - nacos:ai-transfer.yaml?refreshEnabled=true
+  cloud:
+    nacos:
+      config:
+        server-addr: localhost:8848
+        file-extension: yaml
+        namespace: e90ed2dc-f359-4c20-b995-986acd0c0bc0
   ai:
     openai:
       api-key: sk-322642f0b1b64de8bb0cdd771050235a
