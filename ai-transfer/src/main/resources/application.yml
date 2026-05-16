@@ -26,6 +26,9 @@ spring:
       # leader区域和同步副本集flower区域都同步完才向生产者发送确认（ack）
       acks: all
       retries: 3
+      # 手动开启幂等，失败重试不会导致重复
+      properties:
+        enable.idempotence: true
     consumer:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer

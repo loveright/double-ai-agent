@@ -26,9 +26,6 @@ import java.util.Map;
 public class SaleProductController {
 
     @Resource
-    private CompiledGraph graph;
-
-    @Resource
     private ProductSaleService productSaleService;
 
     @PostMapping("/sale")
@@ -42,24 +39,7 @@ public class SaleProductController {
     public R approval(@RequestParam(value = "approval") Boolean approval,
                       @RequestParam(value = "threadId") String threadId) {
 
-        try {
-            // 传入线程id是为了进行对话隔离，让Agent知道我们要去处理哪个对话
-            RunnableConfig config = RunnableConfig.builder().threadId(threadId).build();
-            StateSnapshot stateSnapshot = graph.getState(config);
-            OverAllState state = stateSnapshot.state();
-            log.info("stateSnapshot state = [{}]", state);
-            // 通知工作流，进行激活
-            state.withResume();
-            Map<String, Object> map = new HashMap<>();
-            map.put("approval", approval);
-            // 向人类反馈data中设置map
-            state.withHumanFeedback(new OverAllState.HumanFeedback(map, ""));
-            OverAllState overAllState = graph.call(state, config).get();
-            Map<String, Object> data = overAllState.data();
-            return R.success(data);
-        } catch (Exception e) {
-            log.error("error msg=[{}]", e.getMessage());
-        }
+        productSaleService.approval(approval, threadId);
         return R.success();
     }
 }
