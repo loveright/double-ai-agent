@@ -18,6 +18,31 @@ spring:
         options:
           model: qwen3-max
 
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # leader区域和同步副本集flower区域都同步完才向生产者发送确认（ack）
+      acks: all
+      retries: 3
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # 取消自动发送
+      enable-auto-commit: false
+      # 每批次最大拉取消费数量
+      max-poll-records: 5
+      # 重新消费从哪个offset进行消费
+      auto-offset-reset: earliest
+    # 自动创建topic
+    admin:
+      auto-create: true
+    listener:
+      # 手动提交ack,一批次拉取5各消费的话也是消费一个就确认一次，不是5各消费完后一次性确认
+      ack-mode: manual_immediate
+      # 开启批量消费能力
+      type: batch
   mail:
     host: smtp.qq.com
     port: 587

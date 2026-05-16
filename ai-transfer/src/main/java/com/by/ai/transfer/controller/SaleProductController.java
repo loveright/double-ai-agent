@@ -6,12 +6,11 @@ import com.alibaba.cloud.ai.graph.OverAllState;
 import com.alibaba.cloud.ai.graph.RunnableConfig;
 import com.alibaba.cloud.ai.graph.state.StateSnapshot;
 import com.by.ai.common.domain.vo.R;
+import com.by.ai.transfer.domain.param.ProductSaleParam;
+import com.by.ai.transfer.service.ProductSaleService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -29,13 +28,14 @@ public class SaleProductController {
     @Resource
     private CompiledGraph graph;
 
-    @GetMapping("/sale")
-    public Map<String, Object> sale(@RequestParam String productId) {
-        String threadId = IdUtil.simpleUUID();
-        RunnableConfig config = RunnableConfig.builder().threadId(threadId).build();
-        OverAllState overAllState = graph.call(Map.of("productId", productId, "threadId", threadId), config).get();
+    @Resource
+    private ProductSaleService productSaleService;
 
-        return overAllState.data();
+    @PostMapping("/sale")
+    public R sale(@RequestBody ProductSaleParam param) {
+        productSaleService.sale(param);
+
+        return R.success();
     }
 
     @GetMapping("/approval")
