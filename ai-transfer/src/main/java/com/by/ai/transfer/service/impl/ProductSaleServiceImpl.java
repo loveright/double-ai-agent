@@ -1,5 +1,6 @@
 package com.by.ai.transfer.service.impl;
 
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.by.ai.transfer.constants.TopicConstant;
 import com.by.ai.transfer.domain.convert.SaleRecordConvert;
@@ -59,6 +60,6 @@ public class ProductSaleServiceImpl implements ProductSaleService {
         }
 
         // 发送消息给kafka,让AI分析生成调拨方案
-        kafkaTemplate.send(TopicConstant.PRODUCT_SALE_TOPIC, String.valueOf(param.getProductId()));
+        kafkaTemplate.send(TopicConstant.PRODUCT_SALE_TOPIC, JSONUtil.toJsonStr(param));
     }
 }
