@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * @author zhouboyang
@@ -37,6 +38,7 @@ public class ProductSaleServiceImpl implements ProductSaleService {
     private KafkaTemplate kafkaTemplate;
 
 
+    @Transactional(rollbackFor = Exception.class)
     @Override
     public void sale(ProductSaleParam param) {
 

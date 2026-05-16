@@ -29,6 +29,7 @@ public class AgentComsumerService {
     @KafkaListener(topics = {TopicConstant.PRODUCT_SALE_TOPIC}, groupId = "group1")
     public void agentConsumer(List<String> messages, Acknowledgment acknowledgment) {
         try {
+            log.info("batch size=[{}]",messages.size());
             messages.forEach(message->{
                 log.info("receive message=[{}]", message);
                 String threadId = IdUtil.simpleUUID();
