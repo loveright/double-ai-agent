@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: ai-bi-helper
+  profiles:
+    active: dev
+
+  ai:
+    openai:
+      api-key: sk-322642f0b1b64de8bb0cdd771050235a
+      base-url: https://dashscope.aliyuncs.com/compatible-mode
+      chat:
+        options:
+          model: qwen3-max
+
+server:
+  port: 8877
+
+logging:
+  file:
+    path: ./logs
+  level:
+    root: info
+    com.by.ai.bi.helper: info

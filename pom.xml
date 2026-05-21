@@ -15,6 +15,7 @@
   <modules>
     <module>ai-transfer</module>
     <module>ai-common</module>
+      <module>ai-bi-helper</module>
   </modules>
 
   <properties>
