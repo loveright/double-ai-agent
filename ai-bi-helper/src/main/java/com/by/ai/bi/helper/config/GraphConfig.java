@@ -1,0 +1,51 @@
+package com.by.ai.bi.helper.config;
+
+import com.alibaba.cloud.ai.graph.CompiledGraph;
+import com.alibaba.cloud.ai.graph.KeyStrategy;
+import com.alibaba.cloud.ai.graph.KeyStrategyFactory;
+import com.alibaba.cloud.ai.graph.StateGraph;
+import com.alibaba.cloud.ai.graph.action.AsyncCommandAction;
+import com.alibaba.cloud.ai.graph.action.AsyncNodeAction;
+import com.alibaba.cloud.ai.graph.exception.GraphStateException;
+import com.alibaba.cloud.ai.graph.state.strategy.ReplaceStrategy;
+import com.by.ai.bi.helper.nodes.GenSQLNode;
+import jakarta.annotation.Resource;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.util.Map;
+
+/**
+ * @author zhouboyang
+ * @description:
+ * @date 2026/7/12 21:32
+ */
+@Configuration
+public class GraphConfig {
+
+    @Resource
+    private VectorStore vectorStore;
+
+    @Bean
+    public CompiledGraph graph(ChatClient.Builder chatClientBuilder) throws GraphStateException {
+        KeyStrategyFactory keyStrategyFactory = new KeyStrategyFactory() {
+            @Override
+            public Map<String, KeyStrategy> apply() {
+                return Map.of("userInput", new ReplaceStrategy(),
+                        "genSQL", new ReplaceStrategy());
+            }
+        };
+        StateGraph stateGraph = new StateGraph("biHelperGraph", keyStrategyFactory);
+
+        // 添加节点
+        stateGraph.addNode("GenSQLNode", AsyncNodeAction.node_async(new GenSQLNode(chatClientBuilder,vectorStore)));
+
+        // 添加边
+        stateGraph.addEdge(StateGraph.START, "GenSQLNode");
+        stateGraph.addEdge("GenSQLNode", StateGraph.END);
+
+        return stateGraph.compile();
+    }
+}
