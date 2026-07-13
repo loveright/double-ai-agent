@@ -21,7 +21,7 @@ public class HeadingTextSpliter extends TextSplitter {
     @Override
     protected List<String> splitText(String text) {
         List<String> blocks = new ArrayList<>();
-        if (text == null && text.trim().isEmpty()) {
+        if (text == null || text.trim().isEmpty()) {
             return blocks;
         }
         Matcher matcher = HEADING_PATTERN.matcher(text);
@@ -47,7 +47,7 @@ public class HeadingTextSpliter extends TextSplitter {
         // 按标题起点切分，标题包含在每个块中
         for (int i = 0; i < starts.size(); i++) {
             int start = starts.get(i);
-            int end = (i + 1 < starts.size()) ? starts.get(i) : text.length();
+            int end = (i + 1 < starts.size()) ? starts.get(i+1) : text.length();
             String block = text.substring(start, end).trim();
             if (!block.isEmpty()) {
                 blocks.add(block);
