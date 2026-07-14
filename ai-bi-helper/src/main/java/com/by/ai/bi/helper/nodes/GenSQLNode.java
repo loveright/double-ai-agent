@@ -70,6 +70,8 @@ public class GenSQLNode implements NodeAction {
                         6. 禁止输出与 SQL 无关的文本或解释。
                         7. 不可凭空虚构数据，若数据不足，请返回空字符串。
                         8. 输出的 SQL 必须为单行文本，不包含换行符。
+                        9. 禁止生成 DELETE、DROP、UPDATE、INSERT 语句，只允许生成SELECT语句。
+                           当用户的输入涉及DELETE、DROP、UPDATE、INSERT这四种不安全SQL时，你必须输出空内容。
                         """)
                 .user(userInput).stream().content();
         StringBuilder sb = new StringBuilder();
