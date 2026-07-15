@@ -41,6 +41,11 @@ spring:
 #      connect-timeout: 5s
 #      # 读取超时时间
 #      timeout: 5s
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/bi-helper?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/ShangHai
+    username: root
+    password: 123456
 server:
   port: 8877
 
