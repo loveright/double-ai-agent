@@ -27,8 +27,11 @@ import java.util.Map;
 @Slf4j
 public class ExecSqlAndCreateExcelNode implements NodeAction {
 
-    @Resource
-    private JdbcTemplate jdbcTemplate;
+    private final JdbcTemplate jdbcTemplate;
+
+    public ExecSqlAndCreateExcelNode(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
 
     /**
      * 业务逻辑
@@ -48,7 +51,7 @@ public class ExecSqlAndCreateExcelNode implements NodeAction {
         List<Map<String, Object>> maps = jdbcTemplate.queryForList(genSQL);
         log.info("maps=[]{}", JSONUtil.toJsonStr(maps));
         File file = generateExcelFile(maps);
-        return Map.of();
+        return Map.of("excelFile", file);
     }
 
     private File generateExcelFile(List<Map<String, Object>> rows) throws IOException {

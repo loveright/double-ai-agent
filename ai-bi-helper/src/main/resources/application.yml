@@ -43,9 +43,23 @@ spring:
 #      timeout: 5s
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/bi-helper?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/ShangHai
+    url: jdbc:mysql://localhost:3306/bi-helper?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
     username: root
     password: 123456
+
+  mail:
+    host: smtp.qq.com
+    port: 587
+    username: 2423623805@qq.com
+    password: mibkzjlunsezeajf
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+
 server:
   port: 8877
 

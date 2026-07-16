@@ -72,6 +72,8 @@ public class GenSQLNode implements NodeAction {
                         8. 输出的 SQL 必须为单行文本，不包含换行符。
                         9. 禁止生成 DELETE、DROP、UPDATE、INSERT 语句，只允许生成SELECT语句。
                            当用户的输入涉及DELETE、DROP、UPDATE、INSERT这四种不安全SQL时，你必须输出空内容。
+                        10. 每个查询字段必须使用 AS 指定一个中文别名，中文别名应尽量简短、清晰、描述字段含义。
+                           例如：user_name AS '用户名'
                         """)
                 .user(userInput).stream().content();
         StringBuilder sb = new StringBuilder();
