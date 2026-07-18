@@ -5,13 +5,17 @@ import com.alibaba.cloud.ai.graph.KeyStrategy;
 import com.alibaba.cloud.ai.graph.KeyStrategyFactory;
 import com.alibaba.cloud.ai.graph.StateGraph;
 import com.alibaba.cloud.ai.graph.action.AsyncCommandAction;
+import com.alibaba.cloud.ai.graph.action.AsyncEdgeAction;
 import com.alibaba.cloud.ai.graph.action.AsyncNodeAction;
 import com.alibaba.cloud.ai.graph.exception.GraphStateException;
 import com.alibaba.cloud.ai.graph.state.strategy.ReplaceStrategy;
+import com.by.ai.bi.helper.edges.EvaluateEdge;
+import com.by.ai.bi.helper.nodes.EvaluateNode;
 import com.by.ai.bi.helper.nodes.ExecSqlAndCreateExcelNode;
 import com.by.ai.bi.helper.nodes.GenSQLNode;
 import com.by.ai.bi.helper.nodes.SendEmailNode;
 import com.by.ai.bi.helper.service.EmailService;
+import com.by.ai.common.domain.vo.R;
 import jakarta.annotation.Resource;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -46,7 +50,9 @@ public class GraphConfig {
             public Map<String, KeyStrategy> apply() {
                 return Map.of("userInput", new ReplaceStrategy(),
                         "genSQL", new ReplaceStrategy(),
-                        "excelFile", new ReplaceStrategy());
+                        "excelFile", new ReplaceStrategy(),
+                        "evaluateResult", new ReplaceStrategy(),
+                        "loop",new ReplaceStrategy());
             }
         };
         StateGraph stateGraph = new StateGraph("biHelperGraph", keyStrategyFactory);
@@ -55,10 +61,13 @@ public class GraphConfig {
         stateGraph.addNode("GenSQLNode", AsyncNodeAction.node_async(new GenSQLNode(chatClientBuilder, vectorStore)));
         stateGraph.addNode("ExecSqlAndCreateExcelNode", AsyncNodeAction.node_async(new ExecSqlAndCreateExcelNode(jdbcTemplate)));
         stateGraph.addNode("SendEmailNode", AsyncNodeAction.node_async(new SendEmailNode(emailService)));
+        stateGraph.addNode("EvaluateNode", AsyncNodeAction.node_async(new EvaluateNode(chatClientBuilder,vectorStore)));
 
         // 添加边
         stateGraph.addEdge(StateGraph.START, "GenSQLNode");
-        stateGraph.addEdge("GenSQLNode", "ExecSqlAndCreateExcelNode");
+        stateGraph.addEdge("GenSQLNode", "EvaluateNode");
+        stateGraph.addConditionalEdges("EvaluateNode", AsyncEdgeAction.edge_async(new EvaluateEdge()), Map.of("GenSQLNode", "GenSQLNode",
+                "ExecSqlAndCreateExcelNode", "ExecSqlAndCreateExcelNode", StateGraph.END, StateGraph.END));
         stateGraph.addEdge("ExecSqlAndCreateExcelNode", "SendEmailNode");
         stateGraph.addEdge("SendEmailNode", StateGraph.END);
 
