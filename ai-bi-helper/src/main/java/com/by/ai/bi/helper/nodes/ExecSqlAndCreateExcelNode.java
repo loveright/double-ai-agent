@@ -49,7 +49,7 @@ public class ExecSqlAndCreateExcelNode implements NodeAction {
         String genSQL = state.value("genSQL", "");
         // 2. 通过jdbcTemplete执行sql
         List<Map<String, Object>> maps = jdbcTemplate.queryForList(genSQL);
-        log.info("maps=[]{}", JSONUtil.toJsonStr(maps));
+        log.info("maps=[{}]", JSONUtil.toJsonStr(maps));
         File file = generateExcelFile(maps);
         return Map.of("excelFile", file);
     }
